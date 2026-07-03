@@ -41,4 +41,40 @@ const gameBoard = (() => {
     return {getBoard, printBoard, addValue};
 })();
 
-gameBoard.printBoard();
+let gameLoop = (() => {
+    player1 = {
+        name: "James",
+        id: 1
+    };
+    player2 = {
+        name: "John",
+        id: 2
+    };
+
+    let activePlayer = player1;
+
+    const getActivePlayer = () => activePlayer;
+
+    const switchPlayer = () => {
+        activePlayer = activePlayer == player1 ? player2 : player1;
+    }
+
+    const playRound = (row, col) => {
+        gameBoard.addValue(row, col, getActivePlayer());
+        switchPlayer();
+        gameBoard.printBoard();
+    }
+
+    const checkWinner = () => {
+        let currBoard = gameBoard.getBoard();
+        
+    };
+
+    return {playRound};
+})();
+
+gameLoop.playRound(0, 0);
+gameLoop.playRound(1, 0);
+gameLoop.playRound(1, 1);
+gameLoop.playRound(2, 0);
+gameLoop.playRound(2, 2);
