@@ -2,7 +2,7 @@ const Cell = function() {
     let value = 0;
 
     const getValue = () => value;
-    const markValue = (token) => {value = token};
+    const markValue = (token) => {value == 0 ? value = token : value};
 
     return {
         getValue,
@@ -28,6 +28,11 @@ const gameBoard = (() => {
     }
 
     const getBoard = () => board;
+    const getBoardWithValues = () => {
+        return board.map((row) => {
+            return row.map((cell) => cell.getValue());
+        })
+    };
     const printBoard = () => {
         let boardWithValues = board.map((row) => {
             return row.map((cell) => cell.getValue());
@@ -38,7 +43,7 @@ const gameBoard = (() => {
         board[row][col].markValue(player.id);
     };
 
-    return {getBoard, printBoard, addValue};
+    return {getBoard, printBoard, addValue, getBoardWithValues};
 })();
 
 let gameLoop = (() => {
@@ -65,16 +70,52 @@ let gameLoop = (() => {
         gameBoard.printBoard();
     }
 
-    const checkWinner = () => {
-        let currBoard = gameBoard.getBoard();
-        
+    /*
+        Checks whether the game has ended
+        Takes the last marked cell's index and checks it's row and col
+        If it's a diagonal value checks the diagonal
+        Returns the ID of the player won else returns 0
+    */
+    const checkWinner = (row, col) => {
+        let currBoard = gameBoard.getBoardWithValues();
+        if (row == col) {
+            if ((currBoard[0][0] != 0 && currBoard[1][1] != 0 && currBoard[2][2] != 0)
+                && (currBoard[0][0] == currBoard[1][1] && currBoard[1][1] == currBoard[2][2])
+            )
+            {
+                return currBoard[0][0];
+            }
+        }
+        else if (row + col == 2) {
+            if ((currBoard[0][2] != 0 && currBoard[1][1] != 0 && currBoard[2][0] != 0)
+                && (currBoard[0][2] == currBoard[1][1] && currBoard[1][1] == currBoard[2][0])
+            )
+            {
+                return currBoard[1][1];
+            }
+        }
+        if ((currBoard[row][0] != 0 && currBoard[row][1] != 0 && currBoard[row][2] != 0)
+            && (currBoard[row][0] == currBoard[row][1] && currBoard[row][1] == currBoard[row][2])
+        )
+        {
+            return currBoard[row][0];
+        }
+        if ((currBoard[0][col] != 0 && currBoard[1][col] != 0 && currBoard[2][col] != 0)
+            && (currBoard[0][col] == currBoard[1][col] && currBoard[1][col] == currBoard[2][col])
+        )   
+        {
+            return currBoard[0][col];
+        }
+        return false;
     };
 
-    return {playRound};
+    return {playRound, checkWinner};
 })();
 
-gameLoop.playRound(0, 0);
-gameLoop.playRound(1, 0);
 gameLoop.playRound(1, 1);
+gameLoop.playRound(1, 0);
+gameLoop.playRound(0, 1);
 gameLoop.playRound(2, 0);
 gameLoop.playRound(2, 2);
+gameLoop.playRound(0, 0);
+console.log(gameLoop.checkWinner(0, 0));
