@@ -17,15 +17,7 @@ const Cell = function() {
 const gameBoard = (() => {
     const ROWS = 3;
     const COLS = 3;
-    const board = [];
-
-    // creating the board
-    for (let i = 0; i < ROWS; i++) {
-        board[i] = [];
-        for (let j = 0; j < COLS; j++) {
-            board[i].push(Cell());
-        }
-    }
+    let board = [];
 
     const getBoard = () => board;
     const getBoardWithValues = () => {
@@ -42,8 +34,20 @@ const gameBoard = (() => {
     const addValue = (row, col, player) => {
         board[row][col].markValue(player.id);
     };
+    const createNewBoard = () => {
+        board = [];
+        for (let i = 0; i < ROWS; i++) {
+            board[i] = [];
+            for (let j = 0; j < COLS; j++) {
+                board[i].push(Cell());
+            }
+        }
+    };
 
-    return {getBoard, printBoard, addValue, getBoardWithValues};
+    // creating the board
+    createNewBoard();
+
+    return {getBoard, printBoard, addValue, getBoardWithValues, createNewBoard};
 })();
 
 let gameLoop = (() => {
@@ -57,6 +61,7 @@ let gameLoop = (() => {
     };
 
     let activePlayer = player1;
+    let gameState = true;
 
     const getActivePlayer = () => activePlayer;
 
@@ -65,9 +70,15 @@ let gameLoop = (() => {
     }
 
     const playRound = (row, col) => {
+        if (!gameState) return; // check if game has ended
+
         gameBoard.addValue(row, col, getActivePlayer());
+        const winner = checkWinner(row, col);
+        if (winner) {
+            displayController.displayWinner(winner);
+            gameState = false;
+        }
         switchPlayer();
-        gameBoard.printBoard();
     }
 
     /*
@@ -109,13 +120,57 @@ let gameLoop = (() => {
         return false;
     };
 
-    return {playRound, checkWinner};
+    const resetGame = () => {
+        activePlayer = player1;
+        gameState = true;
+        gameBoard.createNewBoard();;
+    };
+
+    return {playRound, checkWinner, getActivePlayer, resetGame};
 })();
 
-gameLoop.playRound(1, 1);
-gameLoop.playRound(1, 0);
-gameLoop.playRound(0, 1);
-gameLoop.playRound(2, 0);
-gameLoop.playRound(2, 2);
-gameLoop.playRound(0, 0);
-console.log(gameLoop.checkWinner(0, 0));
+let displayController = (() => {
+    let displayBoard = document.querySelector(".gameBoard");
+    let resultArea = document.querySelector(".result");
+
+    let createNewBoard = () => {
+        displayBoard.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+                let div = document.createElement("div");
+                div.classList.add("cell");
+                div.dataset.row = i;
+                div.dataset.col = j;
+                displayBoard.appendChild(div);
+            }
+        }
+    };
+
+    displayBoard.addEventListener("click", (event) => {
+        const clickedRow = parseInt(event.target.dataset.row);
+        const clickedCol = parseInt(event.target.dataset.col);
+        gameLoop.playRound(clickedRow, clickedCol);
+        displaySymbol(clickedRow, clickedCol, event);
+    });
+
+    const displaySymbol = (row, col, event) => {
+        const playerId = gameBoard.getBoardWithValues()[row][col];
+        let symbolToDisplay = "";
+        if (playerId === 1) symbolToDisplay = "X";
+        else if (playerId === 2) symbolToDisplay = "O";
+        event.target.textContent = symbolToDisplay;
+    };
+
+    const displayWinner = (winner) => {
+        resultArea.textContent = `${gameLoop.getActivePlayer().name} won the game!!`;
+    }
+
+    let resetButton = document.getElementById("reset");
+    resetButton.addEventListener("click", () => {
+        gameLoop.resetGame();
+        resultArea.textContent = "";
+        createNewBoard();
+    });
+
+    return {displayWinner}
+})();

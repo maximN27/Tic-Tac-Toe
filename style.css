@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist+Pixel&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --eggshell: #f4f1deff;
+    --burnt-peach: #e07a5fff;
+    --twilight-indigo: #3d405bff;
+}
+
+.content {
+    width: 800px;
+    height: 100dvh;
+    margin: 0 auto;
+    text-align: center;
+    padding: 30px;
+    background-color: var(--eggshell);
+    color: var(--twilight-indigo);
+    box-sizing: border-box;
+    font-family: "Geist Pixel";
+}
+
+.title {
+    font-weight: bolder;
+    font-size: 42px;
+    margin: 20px 0px 30px 0px;
+}
+
+.gameBoard {
+    display: grid;
+    height: 600px;
+    padding: 10px 50px 10px 50px;
+    grid-template: 1fr 1fr 1fr / 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.cell {
+    border: 2px solid var(--burnt-peach);
+}
+
+button {
+    width: 200px;
+    height: 80px;
+    color: white;
+    border-radius: 20px;
+    border: none;
+    background-color: var(--burnt-peach);
+    font-family: "Geist Pixel";
+    font-size: 24px;
+    font-weight: bold;
+}
