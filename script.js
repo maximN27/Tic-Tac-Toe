@@ -51,11 +51,11 @@ const gameBoard = (() => {
 })();
 
 let gameLoop = (() => {
-    player1 = {
+    const player1 = {
         name: "James",
         id: 1
     };
-    player2 = {
+    const player2 = {
         name: "John",
         id: 2
     };
@@ -72,11 +72,16 @@ let gameLoop = (() => {
     const playRound = (row, col) => {
         if (!gameState) return; // check if game has ended
 
+        if (gameBoard.getBoardWithValues()[row][col] !== 0) return;
+
         gameBoard.addValue(row, col, getActivePlayer());
         const winner = checkWinner(row, col);
         if (winner) {
-            displayController.displayWinner(winner);
-            gameState = false;
+            if (winner == 3) displayController.displayDraw();
+            else {
+                displayController.displayWinner(winner);
+                gameState = false;
+            }
         }
         switchPlayer();
     }
@@ -97,7 +102,7 @@ let gameLoop = (() => {
                 return currBoard[0][0];
             }
         }
-        else if (row + col == 2) {
+        if (row + col == 2) {
             if ((currBoard[0][2] != 0 && currBoard[1][1] != 0 && currBoard[2][0] != 0)
                 && (currBoard[0][2] == currBoard[1][1] && currBoard[1][1] == currBoard[2][0])
             )
@@ -117,6 +122,8 @@ let gameLoop = (() => {
         {
             return currBoard[0][col];
         }
+        const hasEmptyCells = currBoard.some(row => row.includes(0));
+        if (!hasEmptyCells) return 3;
         return false;
     };
 
@@ -147,6 +154,7 @@ let displayController = (() => {
     };
 
     displayBoard.addEventListener("click", (event) => {
+        if (!event.target.classList.contains("cell")) return;
         const clickedRow = parseInt(event.target.dataset.row);
         const clickedCol = parseInt(event.target.dataset.col);
         gameLoop.playRound(clickedRow, clickedCol);
@@ -165,6 +173,10 @@ let displayController = (() => {
         resultArea.textContent = `${gameLoop.getActivePlayer().name} won the game!!`;
     }
 
+    const displayDraw = () => {
+        resultArea.textContent = `Match tied!!`;
+    }
+
     let resetButton = document.getElementById("reset");
     resetButton.addEventListener("click", () => {
         gameLoop.resetGame();
@@ -172,5 +184,5 @@ let displayController = (() => {
         createNewBoard();
     });
 
-    return {displayWinner}
+    return {displayWinner, displayDraw}
 })();
