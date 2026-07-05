@@ -40,6 +40,10 @@
 
 .cell {
     border: 2px solid var(--burnt-peach);
+    font-size: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 button {
@@ -52,4 +56,10 @@ button {
     font-family: "Geist Pixel";
     font-size: 24px;
     font-weight: bold;
+}
+
+.result {
+    font-size: 42px;
+    color: var(--twilight-indigo);
+    margin-bottom: 5px;
 }
